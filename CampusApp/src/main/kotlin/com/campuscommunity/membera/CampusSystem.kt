@@ -98,13 +98,118 @@ class CampusSystem {
         reservations.add(
             Reservation("R013", students[1], events[5], "Event Cancelled")
         )
-        reservations.add(
-            Reservation("R014", students[5], events[5], "Event Cancelled")
+        reservations.add)
+        Reservation("R014", students[5], events[5], "Event Cancelled")
         )
     }
     fun addReservation(reservation: Reservation) {
         reservations.add(reservation)
     }
+    // Member B - Add a new campus event
+    fun addEvent(event: Event): Boolean {
+        if (events.any { it.eventId == event.eventId }) {
+            println("Event ID already exists.")
+            return false
+        }
+
+        events.add(event)
+        println("Event added successfully: ${event.title}")
+        return true
+    }
+
+    // Member B - Display all campus events
+    fun viewEvents() {
+        if (events.isEmpty()) {
+            println("No campus events available.")
+            return
+        }
+
+        println("===== Campus Events =====")
+
+        for (event in events) {
+            println("Event ID: ${event.eventId}")
+            println("Title: ${event.title}")
+            println("Category: ${event.category}")
+            println("Date: ${event.date}")
+            println("Time: ${event.time}")
+            println("Location: ${event.location}")
+            println("Status: ${event.status}")
+            println("-------------------------")
+        }
+    }
+
+// Member B - Update an existing campus event
+
+
+    fun updateEvent(
+        eventId: String,
+        newTitle: String,
+        newLocation: String,
+        newStatus: String
+    ): Boolean {
+
+        val event = events.find { it.eventId == eventId }
+
+        if (event == null) {
+            println("Event not found.")
+            return false
+        }
+
+        event.title = newTitle
+        event.location = newLocation
+        event.status = newStatus
+
+        println("Event updated successfully: ${event.title}")
+        return true
+    }
+
+
+    // Member B - Delete an existing campus event
+    fun deleteEvent(eventId: String): Boolean {
+
+        val event = events.find { it.eventId == eventId }
+
+        if (event == null) {
+            println("Event not found.")
+            return false
+        }
+
+        events.remove(event)
+
+        println("Event deleted successfully: ${event.title}")
+        return true
+    }
+
+    // Member B - Search campus events by ID or title
+    fun searchEvent(keyword: String): List<Event> {
+
+        val results = events.filter {
+            it.eventId.contains(keyword, ignoreCase = true) ||
+                    it.title.contains(keyword, ignoreCase = true)
+        }
+
+        if (results.isEmpty()) {
+            println("No matching events found.")
+        } else {
+            println("===== Search Results =====")
+
+            for (event in results) {
+                println("Event ID: ${event.eventId}")
+                println("Title: ${event.title}")
+                println("Category: ${event.category}")
+                println("Date: ${event.date}")
+                println("Time: ${event.time}")
+                println("Location: ${event.location}")
+                println("Status: ${event.status}")
+                println("-------------------------")
+            }
+        }
+
+        return results
+    }
+}
+
 
 
 }
+
