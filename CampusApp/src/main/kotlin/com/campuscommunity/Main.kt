@@ -11,14 +11,16 @@ fun main() {
     member.introduce()
     val registration = StudentRegistration()
     val student1 = Student(
-        'S001'
-        'Anna Smith'
-        'anna@example.com'
-        'Computer Science'
-        'anna01'
-        'Student123'
+        "S001",
+        "Anna Smith",
+        "anna@example.com",
+        "Computer Science",
+        "anna01",
+        "Student123")
+    println("First registration: " + registration.registerStudent(student1))
 
-    )
+    println("Duplicate registration: " + registration.registerStudent(student1))
+
 }
 
 
