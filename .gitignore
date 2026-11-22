@@ -1,4 +1,15 @@
-.gradle/
-build/
+# IntelliJ files
 .idea/
 *.iml
+
+# Gradle temporary files
+.gradle/
+**/.gradle/
+**/build/
+
+# Compiled files
+out/
+*.class
+
+#Local settings
+local.properties
