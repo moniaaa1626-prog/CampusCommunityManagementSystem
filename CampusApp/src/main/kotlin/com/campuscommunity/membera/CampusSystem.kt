@@ -98,7 +98,7 @@ class CampusSystem {
         reservations.add(
             Reservation("R013", students[1], events[5], "Event Cancelled")
         )
-        reservations.add)
+        reservations.add(
         Reservation("R014", students[5], events[5], "Event Cancelled")
         )
     }
@@ -211,5 +211,4 @@ class CampusSystem {
 
 
 
-}
 
