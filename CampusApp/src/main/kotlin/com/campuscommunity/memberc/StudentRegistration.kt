@@ -1,5 +1,5 @@
 package com.campuscommunity.memberc
-import com.campuscommunity.Student
+import com.campuscommunity.membera.Student
 
 class StudentRegistration(
     private val students: MutableList<Student>

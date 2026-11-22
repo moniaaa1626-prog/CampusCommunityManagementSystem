@@ -1,8 +1,10 @@
 package com.campuscommunity.membera
+import com.campuscommunity.memberc.StudentRegistration
 
 fun main() {
 
     val system = CampusSystem()
+    val registration = StudentRegistration(system.students)
 
 
     while (true) {
@@ -11,6 +13,7 @@ fun main() {
         println("1. View and Search Events")
         println("2. Make Event Reservation")
         println("3. View and Cancel My Reservation")
+        println("4. Register New Student")
         println("0. Exit")
 
         println("Choose an option: ")
@@ -36,10 +39,48 @@ fun main() {
             "3" -> {
                 viewAndCancelReservation(system)
             }
+
+            "4" -> {
+    println("===== STUDENT REGISTRATION =====")
+    print("Enter Student ID: ")
+    val studentId = readln()
+    
+    print("Enter Full Name: ")
+    val fullName = readln()
+    
+    print("Enter Email: ")
+    val email = readln()
+
+    print("Enter Username: ")
+    val username = readln()
+
+    print("Enter Password: ")
+    val password = readln()
+
+    print("Enter Course: ")
+    val course = readln()
+
+    val newStudent = Student(
+    username = username,
+    password = password,
+    studentId = studentId,
+    fullName = fullName,
+    email = email,
+    course = course)
+   val success = registration.registerStudent(newStudent)
+
+if (success) {
+    println("Student registered successfully!")
+} else {
+    println("Registration failed. Student ID, email or username already exists.")
+}
+
+
+}            }
         }
 
     }
-}
+
 fun viewAndSearchEvents(system: CampusSystem) {
 
 
