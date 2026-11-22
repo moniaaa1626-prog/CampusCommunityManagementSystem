@@ -8,7 +8,8 @@ fun main() {
 
     val member = MemberCTest()
     member.introduce()
-    val registration = StudentRegistration()
+    val students = mutableListOf<Student>()
+    val registration = StudentRegistration(students)
     val student1 = Student(
         username = "aisha",
         password = "Student123",
@@ -48,7 +49,7 @@ fun main() {
             registration.registerStudent(duplicateEmailStudent))
 
     val duplicateUsernameStudent = Student(
-        username = "maya",
+        username = "aisha",
         password = "Student123",
         studentId = "S009",
         fullName = "Username Test",
