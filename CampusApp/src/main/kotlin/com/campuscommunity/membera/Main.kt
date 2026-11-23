@@ -312,7 +312,7 @@ fun viewAndCancelReservation(system: CampusSystem) {
                         reservationToCancel.event.status != "Upcoming"
                     ) {
 
-                        println("This reservation cannot be cancel")
+                        println("This reservation cannot be cancelled")
 
                     } else {
                         print("Are you sure you want to cancel this reservation? (Y/N): ")
