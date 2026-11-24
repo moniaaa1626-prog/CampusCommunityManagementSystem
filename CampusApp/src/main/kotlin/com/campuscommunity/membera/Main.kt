@@ -16,6 +16,7 @@ fun main() {
         println("3. View and Cancel My Reservation")
         println("4. Register New Student")
         println("5. Login")
+        println("6. Logout")
         println("0. Exit")
 
         println("Choose an option: ")
@@ -32,15 +33,26 @@ fun main() {
             }
 
             "1" -> {
-                viewAndSearchEvents(system)
+                if (currentUser?.role == "Student") {
+                    viewAndSearchEvents(system)
+                } else {
+                    println("Access denied. Student login required.")
+                }
             }
 
             "2" -> {
-                makeEventReservation(system)
+                if (currentUser?.role == "Student") {
+                    makeEventReservation(system)
+                } else {
+                    println("Access denied. Student login required.")
+                }
             }
-
             "3" -> {
-                viewAndCancelReservation(system)
+                if (currentUser?.role == "Student") {
+                    viewAndCancelReservation(system)
+                } else {
+                    println("Access denied. Student login required.")
+                }
             }
 
             "4" -> {
@@ -100,6 +112,10 @@ fun main() {
                     println("Welcome, ${user.username}!")
                     println("Your role: ${user.role}")
                 }
+            }
+            "6" -> {
+                currentUser = null
+                println("Logged out successfully!")
             }
         }
     }
