@@ -7,6 +7,9 @@ class CampusSystem {
     val reservations = mutableListOf<Reservation>()
 
     init {
+        administrators.add(
+            Administrator("admin", "Admin123")
+        )
         students.add(
             Student("aisha", "student123", "S001", "Aisha Khan", "aisha.khan@solent.ac.uk",
                 "Computing")

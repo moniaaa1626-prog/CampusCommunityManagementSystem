@@ -1,11 +1,12 @@
 package com.campuscommunity.membera
 import com.campuscommunity.memberc.StudentRegistration
-
+import com.campuscommunity.memberc.Authentication
 fun main() {
 
     val system = CampusSystem()
     val registration = StudentRegistration(system.students)
-
+    val authentication = Authentication(system)
+    var currentUser: User? = null
 
     while (true) {
         println()
@@ -14,6 +15,7 @@ fun main() {
         println("2. Make Event Reservation")
         println("3. View and Cancel My Reservation")
         println("4. Register New Student")
+        println("5. Login")
         println("0. Exit")
 
         println("Choose an option: ")
@@ -28,6 +30,7 @@ fun main() {
                 println("Goodbye!")
                 return
             }
+
             "1" -> {
                 viewAndSearchEvents(system)
             }
@@ -41,44 +44,65 @@ fun main() {
             }
 
             "4" -> {
-    println("===== STUDENT REGISTRATION =====")
-    print("Enter Student ID: ")
-    val studentId = readln()
-    
-    print("Enter Full Name: ")
-    val fullName = readln()
-    
-    print("Enter Email: ")
-    val email = readln()
+                println("===== STUDENT REGISTRATION =====")
+                print("Enter Student ID: ")
+                val studentId = readln()
 
-    print("Enter Username: ")
-    val username = readln()
+                print("Enter Full Name: ")
+                val fullName = readln()
 
-    print("Enter Password: ")
-    val password = readln()
+                print("Enter Email: ")
+                val email = readln()
 
-    print("Enter Course: ")
-    val course = readln()
+                print("Enter Username: ")
+                val username = readln()
 
-    val newStudent = Student(
-    username = username,
-    password = password,
-    studentId = studentId,
-    fullName = fullName,
-    email = email,
-    course = course)
-   val success = registration.registerStudent(newStudent)
+                print("Enter Password: ")
+                val password = readln()
 
-if (success) {
-    println("Student registered successfully!")
-} else {
-    println("Registration failed. Student ID, email or username already exists.")
-}
+                print("Enter Course: ")
+                val course = readln()
+
+                val newStudent = Student(
+                    username = username,
+                    password = password,
+                    studentId = studentId,
+                    fullName = fullName,
+                    email = email,
+                    course = course
+                )
+                val success = registration.registerStudent(newStudent)
+
+                if (success) {
+                    println("Student registered successfully!")
+                } else {
+                    println("Registration failed. Student ID, email or username already exists.")
+                }
 
 
-}            }
+            }
+
+            "5" -> {
+                println("===== LOGIN =====")
+                print("Enter Username: ")
+                val username = readln()
+
+                print("Enter Password: ")
+                val password = readln()
+                val user = authentication.login(username, password)
+
+                if (user == null) {
+                    println("Invalid username or password.")
+                } else {
+                    currentUser = user
+
+                    println("Login successful!")
+                    println("Welcome, ${user.username}!")
+                    println("Your role: ${user.role}")
+                }
+            }
         }
-
+    }
     }
 
 fun viewAndSearchEvents(system: CampusSystem) {
