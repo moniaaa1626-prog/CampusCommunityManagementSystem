@@ -41,15 +41,19 @@ fun main() {
             }
 
             "2" -> {
-                if (currentUser?.role == "Student") {
-                    makeEventReservation(system)
+                val student = currentUser as? Student
+
+                if (student != null) {
+                    makeEventReservation(system, student)
                 } else {
                     println("Access denied. Student login required.")
                 }
             }
             "3" -> {
-                if (currentUser?.role == "Student") {
-                    viewAndCancelReservation(system)
+                val student = currentUser as? Student
+
+                if (student != null) {
+                    viewAndCancelReservation(system, student)
                 } else {
                     println("Access denied. Student login required.")
                 }
@@ -230,7 +234,7 @@ fun viewAndSearchEvents(system: CampusSystem) {
 
 
 
-fun makeEventReservation(system: CampusSystem) {
+fun makeEventReservation(system: CampusSystem, student: Student) {
 
     println("====== MAKE EVENT RESERVATION ======")
 
@@ -270,21 +274,7 @@ fun makeEventReservation(system: CampusSystem) {
 
     println("This event is available for reservation")
 
-    var selectedStudent: Student? = null
-
-    while (selectedStudent == null) {
-        print("Enter your Student ID: ")
-        val studentId = readln()
-
-        selectedStudent = system.students.find {
-            it.studentId.equals(studentId, ignoreCase = true)
-        }
-
-        if (selectedStudent == null) {
-            println("Student Id does not exist. Please try again.")
-        }
-
-    }
+    val selectedStudent = student
 
     println("Student found:  ${selectedStudent.fullName}")
 
@@ -337,27 +327,14 @@ fun makeEventReservation(system: CampusSystem) {
     println("**********************************")
 }
 
-fun viewAndCancelReservation(system: CampusSystem) {
+fun viewAndCancelReservation(system: CampusSystem, student: Student) {
     println("===== MY RESERVATION =====")
-    println("Enter your Student ID: ")
+    println("Student found: ${student.fullName}")
 
-    val studentId = readln()
-
-    val student = system.students.find {
-        it.studentId.equals(studentId, ignoreCase = true)
-
+    val studentReservations = system.reservations.filter {
+        it.student.studentId == student.studentId
     }
-
-    if (student == null) {
-        println("Student ID does not exist. Please try again.")
-    } else {
-        println("Student found:  ${student.fullName}")
-
-        val studentReservations = system.reservations.filter {
-            it.student.studentId == student.studentId
-        }
-
-        if (studentReservations.isEmpty()) {
+    if (studentReservations.isEmpty()) {
             println("You have no reservations.")
         } else {
             println("====== Your Reservations ======")
@@ -414,5 +391,5 @@ fun viewAndCancelReservation(system: CampusSystem) {
 
         }
     }
-}
+
 
