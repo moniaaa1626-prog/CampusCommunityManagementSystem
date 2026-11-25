@@ -1,11 +1,13 @@
 package com.campuscommunity.membera
 import com.campuscommunity.memberc.StudentRegistration
 import com.campuscommunity.memberc.Authentication
+import com.campuscommunity.memberc.EventAnalytics
 fun main() {
 
     val system = CampusSystem()
     val registration = StudentRegistration(system.students)
     val authentication = Authentication(system)
+    val analytics = EventAnalytics(system)
     var currentUser: User? = null
 
     while (true) {
@@ -17,6 +19,7 @@ fun main() {
         println("4. Register New Student")
         println("5. Login")
         println("6. Logout")
+        println("7. Community Event Analytics")
         println("0. Exit")
 
         println("Choose an option: ")
@@ -120,6 +123,45 @@ fun main() {
             "6" -> {
                 currentUser = null
                 println("Logged out successfully!")
+            }
+            "7" -> {
+                if (currentUser?.role == "Administrator") {
+                    println("===== COMMUNITY EVENT ANALYTICS =====")
+                    println("Cancelled events: ${analytics.countCancelledEvents()}")
+                    println("Reservations for cancelled events: ${analytics.countReservationsForCancelledEvents()}")
+                    val mostPopular = analytics.findMostPopularEvent()
+
+                    if (mostPopular != null) {
+                        println("Most popular completed event: ${mostPopular.title}")
+                        println("Reservations: ${analytics.countReservations(mostPopular)}")
+                        println("Occupancy: ${"%.2f".format(analytics.calculateOccupancy(mostPopular))}%")
+                    } else {
+                        println("No completed events available.")
+                    }
+                    val leastPopular = analytics.findLeastPopularEvent()
+
+                    if (leastPopular != null) {
+                        println("Least popular completed event: ${leastPopular.title}")
+                        println("Reservations: ${analytics.countReservations(leastPopular)}")
+                        println("Occupancy: ${"%.2f".format(analytics.calculateOccupancy(leastPopular))}%")
+                    } else {
+                        println("No completed events available.")
+                    }
+                    val mostPopularUpcoming = analytics.findMostPopularUpcomingEvent()
+
+                    if (mostPopularUpcoming != null) {
+                        println("===== MOST POPULAR UPCOMING EVENT =====")
+                        println("Event: ${mostPopularUpcoming.title}")
+                        println("Reservations: ${analytics.countReservations(mostPopularUpcoming)}")
+                        println("Available places: ${analytics.calculateAvailablePlaces(mostPopularUpcoming)}")
+                        println("Occupancy: ${"%.2f".format(analytics.calculateOccupancy(mostPopularUpcoming))}%")
+                    } else {
+                        println("No upcoming events available.")
+                    }
+                } else {
+
+                    println("Access denied. Administrator login required.")
+                }
             }
         }
     }
