@@ -187,20 +187,31 @@ fun makeEventReservation(system: CampusSystem) {
     }
     val remainingPlaces = selectedEvent.maxCapacity - reservedPlaces
 
-    println("Available places: $remainingPlaces")
+    if (selectedEvent.status == "Completed") {
+        println("This event has already been completed.")
+        println("Reservations are not available.")
+        return
+    }
+
+    if (selectedEvent.status == "Cancelled") {
+        println("This event has been cancelled.")
+        println("Reservations are not available.")
+        return
+    }
+
+    if (remainingPlaces <= 0 || selectedEvent.status == "Full") {
+        println("This event is fully booked.")
+        println("No places are available.")
+        return
+    }
 
     if (selectedEvent.status != "Upcoming") {
         println("This event is not available for reservation.")
         return
-
-    }
-    if (remainingPlaces <= 0) {
-        println("This event is full. No places available")
-        return
-
     }
 
-    println("This event is available for reservation")
+    println("Available places: $remainingPlaces")
+    println("This event is available for reservation.")
 
     var selectedStudent: Student? = null
 
