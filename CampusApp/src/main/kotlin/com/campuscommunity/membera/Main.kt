@@ -201,8 +201,15 @@ fun viewAndSearchEvents(system: CampusSystem) {
 
 
         println()
-        print("Search by tittle, category, organiser or date: ")
-        val search = readln()
+        println("Enter 0 to return to the main menu.")
+        print("Search by title, category, organiser or date: ")
+
+        val search = readln().trim()
+
+        if (search =="0") {
+            return
+        }
+
 
         var found = false
 
@@ -230,8 +237,14 @@ fun viewAndSearchEvents(system: CampusSystem) {
         var selectedEvent: Event? = null
 
         while (selectedEvent == null) {
+            println("Enter 0 to return t the main menu")
             print("Enter event Id to view details: ")
-            val selectedId = readln()
+
+            val selectedId = readln().trim()
+
+            if (selectedId == "0") {
+                return
+            }
 
             selectedEvent = system.events.find {
                 it.eventId.equals(selectedId, ignoreCase = true)

@@ -21,9 +21,11 @@ kotlin {
 tasks.test {
     useJUnitPlatform()
 }
+
 application {
     mainClass.set("com.campuscommunity.membera.MainKt")
 }
+
 tasks.named<JavaExec>("run") {
     standardInput = System.`in`
 }
