@@ -24,7 +24,7 @@ class CampusSystem {
                 "Cyber Security")
         )
         students.add(
-            Student("omar", "Student123", "S004", "Omar Hassan", "omar.hass@student.ac.uk",
+            Student("omar", "Student123", "S004", "Omar Hassan", "omar.hassan@student.ac.uk",
                 "Software Engineering")
         )
         students.add(
@@ -32,7 +32,7 @@ class CampusSystem {
                 "Psychology")
         )
         students.add(
-            Student("Lucas","Student123","S006", "Lucas Martin", "lucas.martin@student.ac.uk",
+            Student("lucas","Student123","S006", "Lucas Martin", "lucas.martin@student.ac.uk",
                 "Digital Marketing")
         )
 
@@ -48,19 +48,19 @@ class CampusSystem {
         )
 
         events.add(
-            Event("E003", "Careers In Technology", "Careers", "Rachel Adams", "20 Oct 2026", "13:00",
+            Event("E003", "Careers in Technology", "Careers", "Rachel Adams", "20 Oct 2026", "13:00",
                 "Lecture Hall 2", 6, "Upcoming")
         )
         events.add(
             Event("E004", "Student Wellbeing Workshop", "Wellbeing", "Sarah Lewis", "05 Oct 2026", "11:00",
-                "Room C05", 6, "Completed")
+                "Room C05", 5, "Completed")
         )
         events.add(
-            Event("E005", "Community Volunteering Day", "Volunteering", "James Wilson", "02 Oct 2026", "13:00",
+            Event("E005", "Community Volunteering Day", "Volunteering", "James Wilson", "02 Oct 2026", "09:00",
                 "Community Hub", 6, "Completed")
         )
         events.add(
-            Event("E006", "International Student Social", "Social", "Maria Costa", "18 Oct 2026", "18:00",
+            Event("E006", "International Students Social", "Social", "Maria Costa", "18 Oct 2026", "18:00",
                 "Student Union", 5, "Cancelled")
         )
         reservations.add(

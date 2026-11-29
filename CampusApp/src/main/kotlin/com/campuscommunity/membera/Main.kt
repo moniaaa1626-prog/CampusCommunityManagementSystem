@@ -2,12 +2,16 @@ package com.campuscommunity.membera
 import com.campuscommunity.memberc.StudentRegistration
 import com.campuscommunity.memberc.Authentication
 import com.campuscommunity.memberc.EventAnalytics
+import com.campuscommunity.memberb.EventManager
+import com.campuscommunity.memberb.eventManagementMenu
+
 fun main() {
 
     val system = CampusSystem()
     val registration = StudentRegistration(system.students)
     val authentication = Authentication(system)
     val analytics = EventAnalytics(system)
+    val eventManager = EventManager(system)
     var currentUser: User? = null
 
     while (true) {
@@ -20,6 +24,7 @@ fun main() {
         println("5. Login")
         println("6. Logout")
         println("7. Community Event Analytics")
+        println("8. Event Management")
         println("0. Exit")
 
         println("Choose an option: ")
@@ -162,6 +167,14 @@ fun main() {
 
                     println("Access denied. Administrator login required.")
                 }
+
+            }
+                "8" -> {
+                    if (currentUser?.role == "Administrator") {
+                        eventManagementMenu(eventManager)
+                    } else {
+                        println("Access denied. Administrator login required.")
+                 }
             }
         }
     }
@@ -201,8 +214,14 @@ fun viewAndSearchEvents(system: CampusSystem) {
 
 
         println()
-        print("Search by tittle, category, organiser or date: ")
-        val search = readln()
+        println("Enter 0 to return to the main menu.")
+        print("Search by title, category, organiser or date: ")
+        val search = readln().trim()
+
+        if (search == "0") {
+            return
+
+        }
 
         var found = false
 
@@ -230,8 +249,13 @@ fun viewAndSearchEvents(system: CampusSystem) {
         var selectedEvent: Event? = null
 
         while (selectedEvent == null) {
+            println("Enter 0 to return to the main menu.")
             print("Enter event Id to view details: ")
-            val selectedId = readln()
+            val selectedId = readln().trim()
+
+            if (selectedId == "0") {
+                return
+            }
 
             selectedEvent = system.events.find {
                 it.eventId.equals(selectedId, ignoreCase = true)
@@ -301,20 +325,31 @@ fun makeEventReservation(system: CampusSystem, student: Student) {
     }
     val remainingPlaces = selectedEvent.maxCapacity - reservedPlaces
 
-    println("Available places: $remainingPlaces")
+    if (selectedEvent.status == "Completed") {
+        println("This event has already been completed.")
+        println("Reservations are not available.")
+        return
+    }
+
+    if (selectedEvent.status == "Cancelled") {
+        println("This event has been cancelled.")
+        println("Reservations are not available.")
+        return
+    }
+
+    if (remainingPlaces <= 0 || selectedEvent.status == "Full") {
+        println("This event is fully booked.")
+        println("No places are available.")
+        return
+    }
 
     if (selectedEvent.status != "Upcoming") {
         println("This event is not available for reservation.")
         return
-
-    }
-    if (remainingPlaces <= 0) {
-        println("This event is full. No places available")
-        return
-
     }
 
-    println("This event is available for reservation")
+    println("Available places: $remainingPlaces")
+    println("This event is available for reservation.")
 
     val selectedStudent = student
 

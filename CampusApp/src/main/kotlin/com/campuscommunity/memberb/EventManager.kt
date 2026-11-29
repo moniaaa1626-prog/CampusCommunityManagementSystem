@@ -135,6 +135,15 @@ class EventManager(private val campusSystem: CampusSystem) {
         event.location = newLocation.trim()
         event.status = status
 
+        if (status == "Cancelled") {
+            for (reservation in reservations) {
+                if (reservation.event.eventId == event.eventId &&
+                    reservation.status == "Active") {
+                    reservation.status = "Event Cancelled"
+                }
+            }
+        }
+
         println("Event updated successfully: ${event.title}")
         return true
     }
