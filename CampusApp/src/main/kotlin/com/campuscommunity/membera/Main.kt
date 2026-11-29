@@ -1,9 +1,18 @@
 package com.campuscommunity.membera
+import com.campuscommunity.memberc.StudentRegistration
+import com.campuscommunity.memberc.Authentication
+import com.campuscommunity.memberc.EventAnalytics
+import com.campuscommunity.memberb.EventManager
+import com.campuscommunity.memberb.eventManagementMenu
 
 fun main() {
 
     val system = CampusSystem()
-
+    val registration = StudentRegistration(system.students)
+    val authentication = Authentication(system)
+    val analytics = EventAnalytics(system)
+    val eventManager = EventManager(system)
+    var currentUser: User? = null
 
     while (true) {
         println()
@@ -11,6 +20,11 @@ fun main() {
         println("1. View and Search Events")
         println("2. Make Event Reservation")
         println("3. View and Cancel My Reservation")
+        println("4. Register New Student")
+        println("5. Login")
+        println("6. Logout")
+        println("7. Community Event Analytics")
+        println("8. Event Management")
         println("0. Exit")
 
         println("Choose an option: ")
@@ -25,21 +39,147 @@ fun main() {
                 println("Goodbye!")
                 return
             }
+
             "1" -> {
-                viewAndSearchEvents(system)
+                if (currentUser?.role == "Student") {
+                    viewAndSearchEvents(system)
+                } else {
+                    println("Access denied. Student login required.")
+                }
             }
 
             "2" -> {
-                makeEventReservation(system)
+                val student = currentUser as? Student
+
+                if (student != null) {
+                    makeEventReservation(system, student)
+                } else {
+                    println("Access denied. Student login required.")
+                }
+            }
+            "3" -> {
+                val student = currentUser as? Student
+
+                if (student != null) {
+                    viewAndCancelReservation(system, student)
+                } else {
+                    println("Access denied. Student login required.")
+                }
             }
 
-            "3" -> {
-                viewAndCancelReservation(system)
+            "4" -> {
+                println("===== STUDENT REGISTRATION =====")
+                print("Enter Student ID: ")
+                val studentId = readln()
+
+                print("Enter Full Name: ")
+                val fullName = readln()
+
+                print("Enter Email: ")
+                val email = readln()
+
+                print("Enter Username: ")
+                val username = readln()
+
+                print("Enter Password: ")
+                val password = readln()
+
+                print("Enter Course: ")
+                val course = readln()
+
+                val newStudent = Student(
+                    username = username,
+                    password = password,
+                    studentId = studentId,
+                    fullName = fullName,
+                    email = email,
+                    course = course
+                )
+                val success = registration.registerStudent(newStudent)
+
+                if (success) {
+                    println("Student registered successfully!")
+                } else {
+                    println("Registration failed. Student ID, email or username already exists.")
+                }
+
+
+            }
+
+            "5" -> {
+                println("===== LOGIN =====")
+                print("Enter Username: ")
+                val username = readln()
+
+                print("Enter Password: ")
+                val password = readln()
+                val user = authentication.login(username, password)
+
+                if (user == null) {
+                    println("Invalid username or password.")
+                } else {
+                    currentUser = user
+
+                    println("Login successful!")
+                    println("Welcome, ${user.username}!")
+                    println("Your role: ${user.role}")
+                }
+            }
+            "6" -> {
+                currentUser = null
+                println("Logged out successfully!")
+            }
+            "7" -> {
+                if (currentUser?.role == "Administrator") {
+                    println("===== COMMUNITY EVENT ANALYTICS =====")
+                    println("Cancelled events: ${analytics.countCancelledEvents()}")
+                    println("Reservations for cancelled events: ${analytics.countReservationsForCancelledEvents()}")
+                    val mostPopular = analytics.findMostPopularEvent()
+
+                    if (mostPopular != null) {
+                        println("Most popular completed event: ${mostPopular.title}")
+                        println("Reservations: ${analytics.countReservations(mostPopular)}")
+                        println("Occupancy: ${"%.2f".format(analytics.calculateOccupancy(mostPopular))}%")
+                    } else {
+                        println("No completed events available.")
+                    }
+                    val leastPopular = analytics.findLeastPopularEvent()
+
+                    if (leastPopular != null) {
+                        println("Least popular completed event: ${leastPopular.title}")
+                        println("Reservations: ${analytics.countReservations(leastPopular)}")
+                        println("Occupancy: ${"%.2f".format(analytics.calculateOccupancy(leastPopular))}%")
+                    } else {
+                        println("No completed events available.")
+                    }
+                    val mostPopularUpcoming = analytics.findMostPopularUpcomingEvent()
+
+                    if (mostPopularUpcoming != null) {
+                        println("===== MOST POPULAR UPCOMING EVENT =====")
+                        println("Event: ${mostPopularUpcoming.title}")
+                        println("Reservations: ${analytics.countReservations(mostPopularUpcoming)}")
+                        println("Available places: ${analytics.calculateAvailablePlaces(mostPopularUpcoming)}")
+                        println("Occupancy: ${"%.2f".format(analytics.calculateOccupancy(mostPopularUpcoming))}%")
+                    } else {
+                        println("No upcoming events available.")
+                    }
+                } else {
+
+                    println("Access denied. Administrator login required.")
+                }
+
+            }
+                "8" -> {
+                    if (currentUser?.role == "Administrator") {
+                        eventManagementMenu(eventManager)
+                    } else {
+                        println("Access denied. Administrator login required.")
+                 }
             }
         }
-
     }
-}
+    }
+
 fun viewAndSearchEvents(system: CampusSystem) {
 
 
@@ -74,8 +214,14 @@ fun viewAndSearchEvents(system: CampusSystem) {
 
 
         println()
-        print("Search by tittle, category, organiser or date: ")
-        val search = readln()
+        println("Enter 0 to return to the main menu.")
+        print("Search by title, category, organiser or date: ")
+        val search = readln().trim()
+
+        if (search == "0") {
+            return
+
+        }
 
         var found = false
 
@@ -103,8 +249,13 @@ fun viewAndSearchEvents(system: CampusSystem) {
         var selectedEvent: Event? = null
 
         while (selectedEvent == null) {
+            println("Enter 0 to return to the main menu.")
             print("Enter event Id to view details: ")
-            val selectedId = readln()
+            val selectedId = readln().trim()
+
+            if (selectedId == "0") {
+                return
+            }
 
             selectedEvent = system.events.find {
                 it.eventId.equals(selectedId, ignoreCase = true)
@@ -149,7 +300,7 @@ fun viewAndSearchEvents(system: CampusSystem) {
 
 
 
-fun makeEventReservation(system: CampusSystem) {
+fun makeEventReservation(system: CampusSystem, student: Student) {
 
     println("====== MAKE EVENT RESERVATION ======")
 
@@ -174,36 +325,33 @@ fun makeEventReservation(system: CampusSystem) {
     }
     val remainingPlaces = selectedEvent.maxCapacity - reservedPlaces
 
-    println("Available places: $remainingPlaces")
+    if (selectedEvent.status == "Completed") {
+        println("This event has already been completed.")
+        println("Reservations are not available.")
+        return
+    }
+
+    if (selectedEvent.status == "Cancelled") {
+        println("This event has been cancelled.")
+        println("Reservations are not available.")
+        return
+    }
+
+    if (remainingPlaces <= 0 || selectedEvent.status == "Full") {
+        println("This event is fully booked.")
+        println("No places are available.")
+        return
+    }
 
     if (selectedEvent.status != "Upcoming") {
         println("This event is not available for reservation.")
         return
-
-    }
-    if (remainingPlaces <= 0) {
-        println("This event is full. No places available")
-        return
-
     }
 
-    println("This event is available for reservation")
+    println("Available places: $remainingPlaces")
+    println("This event is available for reservation.")
 
-    var selectedStudent: Student? = null
-
-    while (selectedStudent == null) {
-        print("Enter your Student ID: ")
-        val studentId = readln()
-
-        selectedStudent = system.students.find {
-            it.studentId.equals(studentId, ignoreCase = true)
-        }
-
-        if (selectedStudent == null) {
-            println("Student Id does not exist. Please try again.")
-        }
-
-    }
+    val selectedStudent = student
 
     println("Student found:  ${selectedStudent.fullName}")
 
@@ -256,27 +404,14 @@ fun makeEventReservation(system: CampusSystem) {
     println("**********************************")
 }
 
-fun viewAndCancelReservation(system: CampusSystem) {
+fun viewAndCancelReservation(system: CampusSystem, student: Student) {
     println("===== MY RESERVATION =====")
-    println("Enter your Student ID: ")
+    println("Student found: ${student.fullName}")
 
-    val studentId = readln()
-
-    val student = system.students.find {
-        it.studentId.equals(studentId, ignoreCase = true)
-
+    val studentReservations = system.reservations.filter {
+        it.student.studentId == student.studentId
     }
-
-    if (student == null) {
-        println("Student ID does not exist. Please try again.")
-    } else {
-        println("Student found:  ${student.fullName}")
-
-        val studentReservations = system.reservations.filter {
-            it.student.studentId == student.studentId
-        }
-
-        if (studentReservations.isEmpty()) {
+    if (studentReservations.isEmpty()) {
             println("You have no reservations.")
         } else {
             println("====== Your Reservations ======")
@@ -312,7 +447,7 @@ fun viewAndCancelReservation(system: CampusSystem) {
                         reservationToCancel.event.status != "Upcoming"
                     ) {
 
-                        println("This reservation cannot be cancel")
+                        println("This reservation cannot be cancelled")
 
                     } else {
                         print("Are you sure you want to cancel this reservation? (Y/N): ")
@@ -333,5 +468,5 @@ fun viewAndCancelReservation(system: CampusSystem) {
 
         }
     }
-}
+
 
