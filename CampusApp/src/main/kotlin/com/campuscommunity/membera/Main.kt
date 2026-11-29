@@ -2,12 +2,16 @@ package com.campuscommunity.membera
 import com.campuscommunity.memberc.StudentRegistration
 import com.campuscommunity.memberc.Authentication
 import com.campuscommunity.memberc.EventAnalytics
+import com.campuscommunity.memberb.EventManager
+import com.campuscommunity.memberb.eventManagementMenu
+
 fun main() {
 
     val system = CampusSystem()
     val registration = StudentRegistration(system.students)
     val authentication = Authentication(system)
     val analytics = EventAnalytics(system)
+    val eventManager = EventManager(system)
     var currentUser: User? = null
 
     while (true) {
@@ -20,6 +24,7 @@ fun main() {
         println("5. Login")
         println("6. Logout")
         println("7. Community Event Analytics")
+        println("8. Event Management (Admin Only)")
         println("0. Exit")
 
         println("Choose an option: ")
@@ -124,6 +129,14 @@ fun main() {
                 currentUser = null
                 println("Logged out successfully!")
             }
+            "8" -> {
+                if (currentUser?.role == "Administrator") {
+                    eventManagementMenu(eventManager)
+                } else {
+                    println("Access denied. Administrator login required.")
+                }
+            }
+
             "7" -> {
                 if (currentUser?.role == "Administrator") {
                     println("===== COMMUNITY EVENT ANALYTICS =====")
