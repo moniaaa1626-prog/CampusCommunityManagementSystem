@@ -7,29 +7,33 @@ class CampusSystem {
     val reservations = mutableListOf<Reservation>()
 
     init {
+
+        administrators.add(
+            Administrator("admin", "Admin123")
+        )
         students.add(
-            Student("aisha", "student123", "S001", "Aisha Khan", "aisha.khan@solent.ac.uk",
+            Student("aisha", "Student123", "S001", "Aisha Khan", "aisha.khan@student.ac.uk",
                 "Computing")
         )
         students.add(
-            Student("daniel", "Student123", "S002", "Daniel Green", "daniel.green@solent.ac.uk",
+            Student("daniel", "Student123", "S002", "Daniel Green", "daniel.green@student.ac.uk",
                 "Business Management")
         )
         students.add(
-            Student("maya", "Student123", "S003","Maya Patel", "maya.patel@solent.ac.uk",
+            Student("maya", "Student123", "S003","Maya Patel", "maya.patel@student.ac.uk",
+                "Cyber Security")
+        )
+        students.add(
+            Student("omar", "Student123", "S004", "Omar Hassan", "omar.hass@student.ac.uk",
                 "Software Engineering")
         )
         students.add(
-            Student("omar", "Student123", "S004", "Omar Hassan", "omar.hass@solent.ac.uk",
-                "Mathematics")
-        )
-        students.add(
-            Student("lucas", "Student123", "S005", "Lucas Martin", "lucas.martin@solent.ac.uk",
-                "Digital Marketing")
-        )
-        students.add(
-            Student("emily","Student123","S006", "Emily Carter", "emily.carter@solent.ac.uk",
+            Student("emily", "Student123", "S005", "Emily Carter", "emily.carter@student.ac.uk",
                 "Psychology")
+        )
+        students.add(
+            Student("Lucas","Student123","S006", "Lucas Martin", "lucas.martin@student.ac.uk",
+                "Digital Marketing")
         )
 
         events.add(
@@ -98,7 +102,7 @@ class CampusSystem {
         reservations.add(
             Reservation("R013", students[1], events[5], "Event Cancelled")
         )
-        reservations.add)
+        reservations.add(
         Reservation("R014", students[5], events[5], "Event Cancelled")
         )
     }
@@ -211,5 +215,4 @@ class CampusSystem {
 
 
 
-}
 
