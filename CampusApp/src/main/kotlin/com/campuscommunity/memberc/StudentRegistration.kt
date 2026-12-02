@@ -17,6 +17,20 @@ class StudentRegistration(
     }
 
     fun registerStudent(student: Student): Boolean {
+        if (
+            student.studentId.isBlank() ||
+            student.fullName.isBlank() ||
+            student.email.isBlank() ||
+            student.course.isBlank() ||
+            student.username.isBlank() ||
+            student.password.isBlank()
+        ) {
+            return false
+        }
+        if (!student.email.contains("@") ||
+            !student.email.substringAfter("@").contains(".")) {
+            return false
+        }
         if (studentIdExists(student.studentId)) {
             return false
         }

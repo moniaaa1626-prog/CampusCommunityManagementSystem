@@ -100,7 +100,7 @@ fun main() {
                 if (success) {
                     println("Student registered successfully!")
                 } else {
-                    println("Registration failed. Student ID, email or username already exists.")
+                    println("Registration failed. Please check your details. All fields are required, the email must be valid, and the Student ID, email and username must be unique.")
                 }
 
 
