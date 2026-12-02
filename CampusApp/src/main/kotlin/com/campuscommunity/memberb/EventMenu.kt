@@ -46,21 +46,53 @@ fun eventManagementMenu(manager: EventManager) {
                 manager.addEvent(event)
             }
 
-            "2" -> manager.viewEvents()
+            "2" -> {
+
+                println("\n===== VIEW EVENTS =====")
+                println("1. All Events")
+                println("2. Upcoming Events")
+                println("3. Completed Events")
+                println("4. Cancelled Events")
+                println("0. Return to Event Management")
+                print("Choose an option: ")
+
+                when (readln().trim()) {
+                    "1" -> manager.viewEvents("All")
+                    "2" -> manager.viewEvents("Upcoming")
+                    "3" -> manager.viewEvents("Completed")
+                    "4" -> manager.viewEvents("Cancelled")
+                    "0" -> continue
+                    else -> println("Invalid filter option.")
+                }
+            }
+
 
             "3" -> {
+
                 print("Event ID: ")
                 val id = readln()
+
                 print("New title: ")
                 val title = readln()
+
                 print("New location: ")
                 val location = readln()
+
                 print("New status: ")
                 val status = readln()
 
+                print("New maximum capacity: ")
+                val capacity = readln().trim().toIntOrNull()
+
+                if (capacity == null || capacity <= 0) {
+                    println("Invalid capacity.")
+                    continue
+                }
+
                 manager.updateEvent(
-                    id, title, location, status
+                    id, title, location, status, capacity
                 )
+
             }
 
             "4" -> {

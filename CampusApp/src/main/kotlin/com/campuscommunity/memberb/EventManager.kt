@@ -1,4 +1,3 @@
-
 package com.campuscommunity.memberb
 
 import com.campuscommunity.membera.CampusSystem
@@ -56,17 +55,32 @@ class EventManager(private val campusSystem: CampusSystem) {
         return true
     }
 
-    // Member B - Display all campus events
-    fun viewEvents() {
+    // Member B - Filter campus events by status
+    fun getEventsByFilter(filter: String): List<Event> {
+        return when (filter.trim().lowercase()) {
+            "all" -> events.toList()
+            "upcoming" -> events.filter { it.status == "Upcoming" }
+            "completed" -> events.filter { it.status == "Completed" }
+            "cancelled" -> events.filter { it.status == "Cancelled" }
+            else -> emptyList()
+        }
+    }
 
-        if (events.isEmpty()) {
-            println("No campus events available.")
+
+    // Member B - Display all or filtered campus events
+    fun viewEvents(filter: String = "All") {
+
+        val filteredEvents = getEventsByFilter(filter)
+
+        if (filteredEvents.isEmpty()) {
+            println("No campus events found for this filter.")
             return
         }
 
-        println("===== Campus Events =====")
+        println("===== Campus Events ($filter) =====")
+        println("Total events: ${filteredEvents.size}")
 
-        for (event in events) {
+        for (event in filteredEvents) {
 
             println("Event ID: ${event.eventId}")
             println("Title: ${event.title}")
@@ -104,7 +118,8 @@ class EventManager(private val campusSystem: CampusSystem) {
         eventId: String,
         newTitle: String,
         newLocation: String,
-        newStatus: String
+        newStatus: String,
+        newCapacity: Int
     ): Boolean {
 
         val event = events.find {
@@ -131,90 +146,120 @@ class EventManager(private val campusSystem: CampusSystem) {
             return false
         }
 
+        // Member B - Validate the new maximum capacity
+        if (newCapacity <= 0) {
+            println("Maximum capacity must be greater than zero.")
+            return false
+        }
+
+        val booked = reservations.count {
+            it.event.eventId == event.eventId &&
+                    (it.status == "Active" ||
+                            it.status == "Completed")
+        }
+
+        if (newCapacity < booked) {
+            println("Cannot reduce capacity below $booked existing bookings.")
+            return false
+        }
+        // Member B - Only upcoming events can be cancelled
+        if (status == "Cancelled" && event.status != "Upcoming") {
+            println("Only upcoming events can be cancelled.")
+            return false
+        }
+
+
+
         event.title = newTitle.trim()
         event.location = newLocation.trim()
         event.status = status
+        event.maxCapacity = newCapacity
 
-        // Update linked reservation statuses
-        if (status == "Cancelled" || status == "Completed") {
-            for (reservation in reservations) {
-                if (reservation.event.eventId == event.eventId &&
-                    reservation.status == "Active") {
 
-                    reservation.status = if (status == "Cancelled") {
-                        "Event Cancelled"
-                    } else {
-                        "Completed"
-                    }
+
+
+    // Update linked reservation statuses
+    if (status == "Cancelled" || status == "Completed")
+    {
+        for (reservation in reservations) {
+            if (reservation.event.eventId == event.eventId &&
+                reservation.status == "Active"
+            ) {
+
+                reservation.status = if (status == "Cancelled") {
+                    "Event Cancelled"
+                } else {
+                    "Completed"
                 }
             }
         }
-
-        println("Event updated successfully: ${event.title}")
-        return true
     }
 
-    // Member B - Delete an existing campus event
-    fun deleteEvent(eventId: String): Boolean {
+    println("Event updated successfully: ${event.title}")
+    return true
+}
 
-        val event = events.find {
-            it.eventId.equals(eventId.trim(), ignoreCase = true)
-        }
+// Member B - Delete an existing campus event
+fun deleteEvent(eventId: String): Boolean {
 
-        if (event == null) {
-            println("Event not found.")
-            return false
-        }
-
-        if (reservations.any {
-                it.event.eventId == event.eventId
-            }) {
-            println("Cannot delete an event with existing reservations.")
-            return false
-        }
-
-        events.remove(event)
-
-        println("Event deleted successfully: ${event.title}")
-        return true
+    val event = events.find {
+        it.eventId.equals(eventId.trim(), ignoreCase = true)
     }
 
-    // Member B - Search campus events
-    fun searchEvent(keyword: String): List<Event> {
-
-        if (keyword.isBlank()) {
-            println("Please enter a valid search keyword.")
-            return emptyList()
-        }
-
-        val search = keyword.trim()
-
-        val results = events.filter {
-            it.eventId.contains(search, ignoreCase = true) ||
-                    it.title.contains(search, ignoreCase = true) ||
-                    it.category.contains(search, ignoreCase = true) ||
-                    it.organiser.contains(search, ignoreCase = true) ||
-                    it.date.contains(search, ignoreCase = true) ||
-                    it.location.contains(search, ignoreCase = true)
-        }
-
-        if (results.isEmpty()) {
-            println("No matching events found.")
-        } else {
-            println("===== Search Results =====")
-
-            for (event in results) {
-                println("Event ID: ${event.eventId}")
-                println("Title: ${event.title}")
-                println("Category: ${event.category}")
-                println("Date: ${event.date}")
-                println("Time: ${event.time}")
-                println("Location: ${event.location}")
-                println("Status: ${event.status}")
-                println("-------------------------")
-            }
-        }
-
-        return results
+    if (event == null) {
+        println("Event not found.")
+        return false
     }
+
+    if (reservations.any {
+            it.event.eventId == event.eventId
+        }) {
+        println("Cannot delete an event with existing reservations.")
+        return false
+    }
+
+    events.remove(event)
+
+    println("Event deleted successfully: ${event.title}")
+    return true
+}
+
+// Member B - Search campus events
+fun searchEvent(keyword: String): List<Event> {
+
+    if (keyword.isBlank()) {
+        println("Please enter a valid search keyword.")
+        return emptyList()
+    }
+
+    val search = keyword.trim()
+
+    val results = events.filter {
+        it.eventId.contains(search, ignoreCase = true) ||
+                it.title.contains(search, ignoreCase = true) ||
+                it.category.contains(search, ignoreCase = true) ||
+                it.organiser.contains(search, ignoreCase = true) ||
+                it.date.contains(search, ignoreCase = true) ||
+                it.location.contains(search, ignoreCase = true)
+    }
+
+    if (results.isEmpty()) {
+        println("No matching events found.")
+    } else {
+        println("===== Search Results =====")
+
+        for (event in results) {
+            println("Event ID: ${event.eventId}")
+            println("Title: ${event.title}")
+            println("Category: ${event.category}")
+            println("Date: ${event.date}")
+            println("Time: ${event.time}")
+            println("Location: ${event.location}")
+            println("Status: ${event.status}")
+            println("-------------------------")
+        }
+    }
+
+    return results
+}
 }
